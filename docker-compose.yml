@@ -1,0 +1,111 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - internal
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    ports:
+      - "15672:15672"
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    env_file: ./api-gateway/.env
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - internal
+      - external
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    env_file: ./auth-service/.env
+    depends_on:
+      - mongo
+      - rabbitmq
+    networks:
+      - internal
+    restart: unless-stopped
+
+  target-service:
+    build: ./target-service
+    env_file: ./target-service/.env
+    depends_on:
+      - mongo
+      - rabbitmq
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - internal
+    restart: unless-stopped
+
+  submission-service:
+    build: ./submission-service
+    env_file: ./submission-service/.env
+    depends_on:
+      - mongo
+      - rabbitmq
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - internal
+    restart: unless-stopped
+
+  score-service:
+    build: ./score-service
+    env_file: ./score-service/.env
+    depends_on:
+      - mongo
+      - rabbitmq
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - internal
+    restart: unless-stopped
+
+  clock-service:
+    build: ./clock-service
+    env_file: ./clock-service/.env
+    depends_on:
+      - mongo
+      - rabbitmq
+    networks:
+      - internal
+    restart: unless-stopped
+
+  mail-service:
+    build: ./mail-service
+    env_file: ./mail-service/.env
+    depends_on:
+      - rabbitmq
+    networks:
+      - internal
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  uploads:
+
+networks:
+  internal:
+    driver: bridge
+  external:
+    driver: bridge
