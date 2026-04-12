@@ -73,8 +73,13 @@ async function getMyScores(userId, { page = 1, limit = 20 } = {}) {
   return { data, total, page: parseInt(page), limit: parseInt(limit) };
 }
 
-async function getScoresForTarget(targetId) {
-  return Score.find({ targetId }).sort({ finalScore: -1 });
+async function getScoresForTarget(targetId, { page = 1, limit = 20 } = {}) {
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const [data, total] = await Promise.all([
+    Score.find({ targetId }).sort({ finalScore: -1 }).skip(skip).limit(parseInt(limit)),
+    Score.countDocuments({ targetId }),
+  ]);
+  return { data, total, page: parseInt(page), limit: parseInt(limit) };
 }
 
 module.exports = { processSubmission, determineWinner, getMyScores, getScoresForTarget };

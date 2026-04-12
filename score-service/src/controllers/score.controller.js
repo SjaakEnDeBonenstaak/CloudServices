@@ -14,7 +14,7 @@ async function getScoresForTarget(req, res, next) {
     if (req.headers["x-user-role"] !== "target_owner") {
       return res.status(403).json({ error: "Only target owners can view all scores" });
     }
-    const scores = await scoreService.getScoresForTarget(req.params.targetId);
+    const scores = await scoreService.getScoresForTarget(req.params.targetId, req.query);
     res.json(scores);
   } catch (err) {
     next(err);
