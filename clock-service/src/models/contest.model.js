@@ -4,6 +4,7 @@ const contestSchema = new mongoose.Schema(
   {
     targetId: { type: String, required: true, unique: true },
     ownerId: { type: String, required: true },
+    ownerEmail: { type: String },
     deadline: { type: Date, required: true },
     startedAt: { type: Date, default: Date.now },
     ended: { type: Boolean, default: false },

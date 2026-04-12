@@ -5,7 +5,7 @@ function photoUrl(req, photoPath) {
   return `${process.env.BASE_URL}/targets/uploads/${photoPath.replace(/^uploads\/targets\//, "")}`;
 }
 
-async function create({ ownerId, body, file, req }) {
+async function create({ ownerId, ownerEmail, body, file, req }) {
   const { title, description, city, lng, lat, radiusMeters, deadline } = body;
   const target = await Target.create({
     ownerId,
@@ -21,6 +21,7 @@ async function create({ ownerId, body, file, req }) {
   publish("events", "contest.created", {
     targetId: target._id.toString(),
     ownerId,
+    ownerEmail,
     deadline: target.deadline,
   });
 

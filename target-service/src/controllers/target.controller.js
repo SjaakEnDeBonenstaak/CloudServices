@@ -5,6 +5,7 @@ async function create(req, res, next) {
     if (!req.file) return res.status(400).json({ error: "Photo is required" });
     const target = await targetService.create({
       ownerId: req.headers["x-user-id"],
+      ownerEmail: req.headers["x-user-email"],
       body: req.body,
       file: req.file,
       req,

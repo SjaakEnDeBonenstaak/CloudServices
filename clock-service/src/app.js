@@ -40,10 +40,10 @@ async function start() {
   await connectRabbit();
 
   // New contest created
-  await subscribe("events", "contest.created", "clock-service.contest-created", async ({ targetId, ownerId, deadline }) => {
+  await subscribe("events", "contest.created", "clock-service.contest-created", async ({ targetId, ownerId, ownerEmail, deadline }) => {
     await Contest.findOneAndUpdate(
       { targetId },
-      { targetId, ownerId, deadline: new Date(deadline) },
+      { targetId, ownerId, ownerEmail, deadline: new Date(deadline) },
       { upsert: true, new: true }
     );
     console.log(`Contest registered: ${targetId}, deadline: ${deadline}`);

@@ -18,6 +18,7 @@ function start() {
       publish("events", "contest.ended", {
         targetId: contest.targetId,
         ownerId: contest.ownerId,
+        ownerEmail: contest.ownerEmail,
         startedAt: contest.startedAt,
         duration: contest.deadline - contest.startedAt,
       });

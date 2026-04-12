@@ -40,7 +40,7 @@ async function processSubmission({ submissionId, targetId, userId, submissionPho
   return score;
 }
 
-async function determineWinner(targetId) {
+async function determineWinner(targetId, ownerEmail) {
   const scores = await Score.find({ targetId }).sort({ finalScore: -1 });
   if (scores.length === 0) return null;
 
@@ -51,6 +51,7 @@ async function determineWinner(targetId) {
   publish("events", "winner.determined", {
     targetId,
     winnerId: scores[0].userId,
+    ownerEmail,
     scores: scores.map((s) => ({
       userId: s.userId,
       similarity: s.similarity,

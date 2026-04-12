@@ -31,7 +31,7 @@ async function login({ email, password }) {
   if (!match) throw Object.assign(new Error("Invalid credentials"), { status: 401 });
 
   const token = jwt.sign(
-    { sub: user._id.toString(), role: user.role },
+    { sub: user._id.toString(), role: user.role, email: user.email },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN }
   );

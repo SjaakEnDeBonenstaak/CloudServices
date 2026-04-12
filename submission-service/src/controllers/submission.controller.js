@@ -2,9 +2,10 @@ const submissionService = require("../services/submission.service");
 
 async function registerForContest(req, res, next) {
   try {
-    const { targetId, targetPhotoPath, userEmail } = req.body;
-    if (!targetId || !targetPhotoPath || !userEmail) {
-      return res.status(400).json({ error: "targetId, targetPhotoPath and userEmail are required" });
+    const { targetId, targetPhotoPath } = req.body;
+    const userEmail = req.headers["x-user-email"];
+    if (!targetId || !targetPhotoPath) {
+      return res.status(400).json({ error: "targetId and targetPhotoPath are required" });
     }
     const reg = await submissionService.register({
       targetId,

@@ -57,8 +57,8 @@ async function start() {
     });
   });
 
-  await subscribe("events", "contest.ended", "score-service.contest-ended", async ({ targetId }) => {
-    await scoreService.determineWinner(targetId);
+  await subscribe("events", "contest.ended", "score-service.contest-ended", async ({ targetId, ownerEmail }) => {
+    await scoreService.determineWinner(targetId, ownerEmail);
   });
 
   app.listen(process.env.PORT, () =>

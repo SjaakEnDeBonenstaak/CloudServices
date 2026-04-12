@@ -21,6 +21,7 @@ function verifyJwt(req, res, next) {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     req.headers["x-user-id"] = payload.sub;
     req.headers["x-user-role"] = payload.role;
+    if (payload.email) req.headers["x-user-email"] = payload.email;
     next();
   } catch {
     res.status(401).json({ error: "Invalid or expired token" });
