@@ -2,6 +2,7 @@ const axios = require("axios");
 const FormData = require("form-data");
 const fs = require("fs");
 
+
 const BASE_URL = "https://api.imagga.com/v2";
 
 function auth() {
@@ -29,20 +30,19 @@ async function getTagsForUpload(uploadId) {
   return res.data.result.tags; // [{ tag: { en: "..." }, confidence: 0-100 }]
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * Compare two images by analysing their tags and computing cosine-like similarity.
  * Returns a percentage 0-100.
  */
 async function compareImages(targetPath, submissionPath) {
-  const [targetUploadId, submissionUploadId] = await Promise.all([
-    uploadImage(targetPath),
-    uploadImage(submissionPath),
-  ]);
+  const targetUploadId = await uploadImage(targetPath);
+  await sleep(2000);
+  const submissionUploadId = await uploadImage(submissionPath);
 
-  const [targetTags, submissionTags] = await Promise.all([
-    getTagsForUpload(targetUploadId),
-    getTagsForUpload(submissionUploadId),
-  ]);
+  const targetTags = await getTagsForUpload(targetUploadId);
+  const submissionTags = await getTagsForUpload(submissionUploadId);
 
   const targetMap = new Map(targetTags.map((t) => [t.tag.en, t.confidence]));
   const submissionMap = new Map(submissionTags.map((t) => [t.tag.en, t.confidence]));

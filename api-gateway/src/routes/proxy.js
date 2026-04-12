@@ -20,6 +20,7 @@ function buildProxies(app) {
     const proxy = createProxyMiddleware({
       target,
       changeOrigin: true,
+      pathRewrite: (path) => `${prefix}${path}`,
       on: {
         proxyReq(proxyReq) {
           proxyReq.setHeader("x-service-token", process.env.SERVICE_TOKEN);

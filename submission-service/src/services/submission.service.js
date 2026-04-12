@@ -26,7 +26,11 @@ async function submit({ targetId, targetPhotoPath, userId, file }) {
   });
 
   // Mark as submitted in registrations
-  await Registration.findOneAndUpdate({ targetId, userId }, { submitted: true });
+  const registration = await Registration.findOneAndUpdate(
+      { targetId, userId },
+      { submitted: true },
+      { new: true }
+  );
 
   publish("events", "submission.received", {
     submissionId: submission._id.toString(),
@@ -35,6 +39,7 @@ async function submit({ targetId, targetPhotoPath, userId, file }) {
     submissionPhotoPath: submission.photoPath,
     targetPhotoPath,
     submittedAt: submission.createdAt,
+    userEmail: registration?.userEmail,
   });
 
   return submission;

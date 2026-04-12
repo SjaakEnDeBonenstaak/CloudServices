@@ -21,10 +21,26 @@ async function registerConsumers() {
   });
 
   // Score notification to participant
-  await subscribe("events", "score.calculated", "mail-service.score-calculated", async ({ userId, targetId, similarity, speedScore, finalScore }) => {
-    // userId is used here; in a real system you'd look up the email
-    // The email is passed via the event if available — extend as needed
-    console.log(`Score event received for user ${userId}: finalScore=${finalScore}`);
+  await subscribe("events", "score.calculated", "mail-service.score-calculated", async ({ userId, targetId, similarity, speedScore, finalScore, userEmail }) => {
+    if (!userEmail) {
+      console.warn(`score.calculated received for user ${userId} but no email address - skipping`);
+      return;
+    }
+
+    await send({
+      to: userEmail,
+      subject: "Jouw score op Photo Prestiges!",
+      html: `                                                                                                                                                                             
+        <h2>Je foto is beoordeeld!</h2>          
+        <p>Hier zijn je resultaten voor target <strong>${targetId}</strong>:</p>                                                                                                          
+        <ul>                                                                       
+          <li><strong>Gelijkenis:</strong> ${similarity}%</li>                                                                                                                            
+          <li><strong>Snelheidsscore:</strong> ${speedScore}</li>                                                                                                                       
+          <li><strong>Eindscore:</strong> ${finalScore}</li>                                                                                                                              
+        </ul>                                                                                                                                                                           
+        <p>Bedankt voor je deelname, veel succes!</p>                                                                                                                                     
+      `,
+    });
   });
 
   // Winner notification with all scores to target owner

@@ -8,7 +8,7 @@ function calcFinalScore(similarity, speedScore) {
   return Math.round(similarity * 0.7 + speedScore * 0.3);
 }
 
-async function processSubmission({ submissionId, targetId, userId, submissionPhotoPath, targetPhotoPath, submittedAt, contestStart, contestDuration }) {
+async function processSubmission({ submissionId, targetId, userId, submissionPhotoPath, targetPhotoPath, submittedAt, contestStart, contestDuration, userEmail }) {
   const similarity = await compareImages(targetPhotoPath, submissionPhotoPath);
 
   const start = contestStart ? new Date(contestStart) : new Date(submittedAt);
@@ -34,6 +34,7 @@ async function processSubmission({ submissionId, targetId, userId, submissionPho
     similarity,
     speedScore,
     finalScore,
+    userEmail,
   });
 
   return score;
