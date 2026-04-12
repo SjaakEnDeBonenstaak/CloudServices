@@ -39,8 +39,10 @@ services:
     build: ./auth-service
     env_file: ./auth-service/.env
     depends_on:
-      - mongo
-      - rabbitmq
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     networks:
       - internal
     restart: unless-stopped
@@ -49,8 +51,10 @@ services:
     build: ./target-service
     env_file: ./target-service/.env
     depends_on:
-      - mongo
-      - rabbitmq
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - uploads:/app/uploads
     networks:
@@ -61,8 +65,10 @@ services:
     build: ./submission-service
     env_file: ./submission-service/.env
     depends_on:
-      - mongo
-      - rabbitmq
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - uploads:/app/uploads
     networks:
@@ -73,8 +79,10 @@ services:
     build: ./score-service
     env_file: ./score-service/.env
     depends_on:
-      - mongo
-      - rabbitmq
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - uploads:/app/uploads
     networks:
@@ -85,8 +93,10 @@ services:
     build: ./clock-service
     env_file: ./clock-service/.env
     depends_on:
-      - mongo
-      - rabbitmq
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     networks:
       - internal
     restart: unless-stopped
@@ -95,7 +105,8 @@ services:
     build: ./mail-service
     env_file: ./mail-service/.env
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
     networks:
       - internal
     restart: unless-stopped
